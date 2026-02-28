@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Activist Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#f7f6f3;--surface:#ffffff;--card:#ffffff;--border:#e4e2dc;--border-md:#ccc9c0;
+      --accent:#1a5c38;--accent-lt:#e8f2ec;--accent2:#2d7a5f;--warn:#c0392b;
+      --text:#1a1a18;--muted:#6b6b60;
+      --font-h:'Syne',sans-serif;--font-b:'DM Sans',sans-serif;
+      --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.07),0 4px 12px rgba(0,0,0,.05);
+      --shadow-lg:0 8px 32px rgba(0,0,0,.1);--transition:.25s cubic-bezier(.4,0,.2,1)
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:16px;line-height:1.6;overflow-x:hidden}
+    .page{display:none;min-height:100vh;flex-direction:column}
+    .page.active{display:flex}
+    nav{display:flex;align-items:center;justify-content:space-between;padding:18px 56px;background:rgba(247,246,243,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+    .logo{font-family:var(--font-h);font-size:1.25rem;font-weight:800;letter-spacing:-.3px;color:var(--text);display:flex;align-items:center;gap:10px}
+    .logo-mark{width:28px;height:28px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+    .logo-mark svg{width:15px;height:15px;fill:white}
+    .nav-links{display:flex;gap:8px;align-items:center}
+    .btn{font-family:var(--font-b);font-size:.88rem;font-weight:500;padding:9px 22px;border-radius:100px;border:none;cursor:pointer;transition:var(--transition);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+    .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border-md)}
+    .btn-ghost:hover{color:var(--text);border-color:var(--accent)}
+    .btn-primary{background:var(--accent);color:#fff;font-weight:600}
+    .btn-primary:hover{background:#153f27;transform:translateY(-1px);box-shadow:0 4px 16px rgba(26,92,56,.25)}
+    .btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent);font-weight:600}
+    .btn-outline:hover{background:var(--accent-lt);transform:translateY(-1px)}
+    .btn-large{padding:14px 32px;font-size:.95rem}
+    .btn-sm{padding:7px 16px;font-size:.82rem}
+    .hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:96px 24px 80px;position:relative;overflow:hidden}
+    .hero-bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 20% 40%,rgba(26,92,56,.06) 0%,transparent 70%),radial-gradient(ellipse 50% 40% at 80% 60%,rgba(45,122,95,.05) 0%,transparent 70%)}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent-lt);border:1px solid rgba(26,92,56,.2);color:var(--accent);font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:7px 16px;border-radius:100px;margin-bottom:28px;animation:fadeInDown .6s ease both}
+    .badge-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 2s ease infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+    .hero h1{font-family:var(--font-h);font-size:clamp(2rem,3.8vw,3.4rem);font-weight:800;line-height:1.2;letter-spacing:-.5px;max-width:680px;animation:fadeInUp .7s ease .1s both}
+    .hero h1 em{font-style:normal;color:var(--accent)}
+    .hero-sub{font-size:1.05rem;color:var(--muted);max-width:500px;margin:22px auto 42px;font-weight:300;line-height:1.7;animation:fadeInUp .7s ease .2s both}
+    .hero-cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;animation:fadeInUp .7s ease .3s both}
+    .stats-bar{display:flex;justify-content:center;gap:0;border-top:1px solid var(--border);flex-wrap:wrap;animation:fadeInUp .7s ease .4s both}
+    .stat{text-align:center;padding:32px 56px;border-right:1px solid var(--border)}
+    .stat:last-child{border-right:none}
+    .stat-number{font-family:var(--font-h);font-size:2rem;font-weight:800;color:var(--accent)}
+    .stat-label{font-size:.82rem;color:var(--muted);margin-top:2px}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,26,24,.45);backdrop-filter:blur(6px);z-index:200;align-items:center;justify-content:center;padding:24px}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:44px;width:100%;max-width:500px;position:relative;box-shadow:var(--shadow-lg);animation:modalIn .32s cubic-bezier(.34,1.56,.64,1) both}
+    @keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .modal-close{position:absolute;top:18px;right:18px;background:var(--bg);border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+    .modal-close:hover{background:var(--border);color:var(--text)}
+    .step-indicator{display:flex;gap:5px;margin-bottom:28px}
+    .step-dot{height:3px;border-radius:2px;flex:1;background:var(--border);transition:var(--transition)}
+    .step-dot.active{background:var(--accent)}
+    .modal h2{font-family:var(--font-h);font-size:1.55rem;font-weight:800;margin-bottom:6px;letter-spacing:-.3px}
+    .modal-sub{color:var(--muted);font-size:.9rem;margin-bottom:28px}
+    .role-selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+    .role-card{background:var(--bg);border:2px solid var(--border);border-radius:var(--radius);padding:20px 16px;cursor:pointer;transition:var(--transition);text-align:center}
+    .role-card:hover{border-color:var(--accent);background:var(--accent-lt)}
+    .role-card.selected{border-color:var(--accent);background:var(--accent-lt)}
+    .role-card-icon{width:40px;height:40px;border-radius:10px;background:var(--border);margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
+    .role-card.selected .role-card-icon{background:var(--accent)}
+    .role-card-icon svg{width:20px;height:20px;fill:var(--muted)}
+    .role-card.selected .role-card-icon svg{fill:white}
+    .role-name{font-family:var(--font-h);font-weight:700;font-size:.95rem;margin-bottom:3px}
+    .role-desc{font-size:.74rem;color:var(--muted)}
+    .form-group{margin-bottom:16px}
+    .form-group label{display:block;font-size:.82rem;font-weight:500;color:var(--muted);margin-bottom:7px}
+    .form-group input,.form-group select{width:100%;background:var(--bg);border:1.5px solid var(--border);color:var(--text);font-family:var(--font-b);font-size:.92rem;padding:11px 14px;border-radius:9px;outline:none;transition:var(--transition)}
+    .form-group input:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,92,56,.1);background:white}
+    .tags-wrapper{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+    .tag{background:var(--bg);border:1.5px solid var(--border);color:var(--muted);font-size:.78rem;font-weight:500;padding:5px 12px;border-radius:100px;cursor:pointer;transition:var(--transition);user-select:none}
+    .tag:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-lt)}
+    .tag.selected{background:var(--accent);color:white;border-color:var(--accent)}
+    .form-step{display:none}
+    .form-step.active{display:block;animation:stepIn .22s ease both}
+    @keyframes stepIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .btn-row{display:flex;gap:10px;margin-top:6px}
+    .btn-row .btn{flex:1;justify-content:center}
+    @keyframes fadeInDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    ::-webkit-scrollbar{width:5px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:var(--border-md);border-radius:3px}
+    @media(max-width:600px){nav{padding:14px 20px}.stat{padding:24px 28px}.modal{padding:32px 22px}.role-selector{grid-template-columns:1fr}.hero h1{letter-spacing:-1px}}
+  </style>
+</head>
+<body>
+<div class="page active" id="page-landing">
+  <nav>
+    <div class="logo">
+      <div class="logo-mark"><svg viewBox="0 0 16 16"><path d="M8 1L10.5 6H14L10.5 9.5L12 14L8 11L4 14L5.5 9.5L2 6H5.5Z"/></svg></div>
+      Activist Hub
+    </div>
+    <div class="nav-links">
+      <button class="btn btn-ghost" onclick="openModal('volunteer')">Se connecter</button>
+      <button class="btn btn-primary" onclick="openModal('volunteer')">Rejoindre</button>
+    </div>
+  </nav>
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-badge"><div class="badge-dot"></div>Tunisie &middot; Engagement Citoyen &middot; Intelligence Artificielle</div>
+    <h1>L'engagement citoyen,<br/><em>réinventé par l'IA</em></h1>
+    <p class="hero-sub">Activist Hub connecte les jeunes talents aux associations tunisiennes grâce à un matching intelligent et des recommandations personnalisées.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary btn-large" onclick="openModal('volunteer')">Commencer gratuitement</button>
+      <button class="btn btn-outline btn-large" onclick="openModal('ngo')">Je représente une ONG</button>
+    </div>
+  </section>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-number">240+</div><div class="stat-label">Associations actives</div></div>
+    <div class="stat"><div class="stat-number">1 800</div><div class="stat-label">Volontaires inscrits</div></div>
+    <div class="stat"><div class="stat-number">430</div><div class="stat-label">Missions réalisées</div></div>
+    <div class="stat"><div class="stat-number">24</div><div class="stat-label">Gouvernorats couverts</div></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <div class="step-indicator">
+      <div class="step-dot active" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+    </div>
+
+    <div class="form-step active" id="step-1">
+      <h2>Bienvenue</h2>
+      <p class="modal-sub">Choisissez votre profil pour commencer.</p>
+      <div class="role-selector">
+        <div class="role-card" id="role-volunteer" onclick="selectRole('volunteer')">
+          <div class="role-card-icon"><svg viewBox="0 0 20 20"><path d="M10 10a4 4 0 100-8 4 4 0 000 8zm-7 8a7 7 0 1114 0H3z"/></svg></div>
+          <div class="role-name">Volontaire</div>
+          <div class="role-desc">Je veux m'engager et rejoindre des causes</div>
+        </div>
+        <div class="role-card" id="role-ngo" onclick="selectRole('ngo')">
+          <div class="role-card-icon"><svg viewBox="0 0 20 20"><path d="M3 3h14v14H3V3zm2 2v10h10V5H5zm2 2h6v2H7V7zm0 4h4v2H7v-2z"/></svg></div>
+          <div class="role-name">Association</div>
+          <div class="role-desc">Je cherche des talents pour mes projets</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="nextStep(2)">Continuer</button>
+    </div>
+
+    <div class="form-step" id="step-2">
+      <h2 id="step2-title">Votre profil</h2>
+      <p class="modal-sub" id="step2-sub">Quelques informations pour personnaliser votre expérience.</p>
+      <div id="volunteer-fields">
+        <div class="form-group"><label>Prénom</label><input type="text" id="input-name" placeholder="Ex : Yasmine"/></div>
+        <div class="form-group"><label>Ville</label>
+          <select id="input-city"><option value="">Choisir une ville...</option><option>Tunis</option><option>Sfax</option><option>Sousse</option><option>Bizerte</option><option>Nabeul</option><option>Monastir</option><option>Gabès</option><option>Gafsa</option><option>Kairouan</option><option>Autre</option></select>
+        </div>
+        <div class="form-group"><label>Tranche d'âge</label>
+          <select id="input-age"><option value="">Sélectionner...</option><option>16–20 ans</option><option>21–25 ans</option><option>26–30 ans</option><option>31–40 ans</option><option>40+ ans</option></select>
+        </div>
+      </div>
+      <div id="ngo-fields" style="display:none;">
+        <div class="form-group"><label>Nom de l'association</label><input type="text" id="input-org" placeholder="Ex : We Love Sousse"/></div>
+        <div class="form-group"><label>Ville principale</label>
+          <select id="input-org-city"><option value="">Choisir une ville...</option><option>Tunis</option><option>Sfax</option><option>Sousse</option><option>Bizerte</option><option>Nabeul</option><option>Monastir</option><option>Gabès</option><option>Gafsa</option><option>Kairouan</option><option>Autre</option></select>
+        </div>
+        <div class="form-group"><label>Domaine d'action</label><input type="text" id="input-mission" placeholder="Ex : Environnement, éducation, inclusion..."/></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="nextStep(1)">Retour</button>
+        <button class="btn btn-primary" style="flex:2;" onclick="nextStep(3)">Continuer</button>
+      </div>
+    </div>
+
+    <div class="form-step" id="step-3">
+      <h2 id="step3-title">Vos centres d'intérêt</h2>
+      <p class="modal-sub" id="step3-sub">Sélectionnez tout ce qui vous correspond.</p>
+      <div id="skills-section">
+        <div class="form-group"><label>Compétences</label>
+          <div class="tags-wrapper" id="skills-tags">
+            <span class="tag" onclick="toggleTag(this)">Design</span>
+            <span class="tag" onclick="toggleTag(this)">Développement</span>
+            <span class="tag" onclick="toggleTag(this)">Photo / Vidéo</span>
+            <span class="tag" onclick="toggleTag(this)">Rédaction</span>
+            <span class="tag" onclick="toggleTag(this)">Gestion de projet</span>
+            <span class="tag" onclick="toggleTag(this)">Communication</span>
+            <span class="tag" onclick="toggleTag(this)">Réseaux sociaux</span>
+            <span class="tag" onclick="toggleTag(this)">Formation</span>
+            <span class="tag" onclick="toggleTag(this)">Technique</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-group"><label>Causes</label>
+        <div class="tags-wrapper" id="causes-tags">
+          <span class="tag" onclick="toggleTag(this)">Environnement</span>
+          <span class="tag" onclick="toggleTag(this)">Education</span>
+          <span class="tag" onclick="toggleTag(this)">Santé</span>
+          <span class="tag" onclick="toggleTag(this)">Inclusion</span>
+          <span class="tag" onclick="toggleTag(this)">Enfance</span>
+          <span class="tag" onclick="toggleTag(this)">Culture & Arts</span>
+          <span class="tag" onclick="toggleTag(this)">Emploi & Jeunesse</span>
+          <span class="tag" onclick="toggleTag(this)">Développement local</span>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:20px;">
+        <button class="btn btn-ghost" onclick="nextStep(2)">Retour</button>
+        <button class="btn btn-primary" style="flex:2;" onclick="finishOnboarding()">Découvrir mes matchs</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const state={role:null,name:'',city:'',skills:[],causes:[],org:'',mission:''};
+  function showToast(msg,type='success'){const e=document.getElementById('toast');if(e)e.remove();const t=document.createElement('div');t.id='toast';t.style.cssText=`position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(12px);background:${type==='error'?'var(--warn)':'var(--accent)'};color:#fff;font-family:var(--font-b);font-weight:600;font-size:.85rem;padding:11px 22px;border-radius:100px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.15);opacity:0;transition:all .25s ease;pointer-events:none;`;t.textContent=msg;document.body.appendChild(t);requestAnimationFrame(()=>{t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';});setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(12px)';setTimeout(()=>t.remove(),250);},2500);}
+  function navigateTo(url){document.body.style.transition='opacity .25s ease';document.body.style.opacity='0';setTimeout(()=>{window.location.href=url;},250);}
+  window.addEventListener('load',()=>{document.body.style.opacity='0';document.body.style.transition='opacity .35s ease';requestAnimationFrame(()=>{document.body.style.opacity='1';});});
+  function openModal(preRole){resetModal();if(preRole){selectRole(preRole);if(preRole==='ngo')setTimeout(()=>nextStep(2),60);}document.getElementById('modal-overlay').classList.add('open');document.body.style.overflow='hidden';}
+  function closeModal(){document.getElementById('modal-overlay').classList.remove('open');document.body.style.overflow='';}
+  document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+  function resetModal(){state.role=null;['role-volunteer','role-ngo'].forEach(id=>document.getElementById(id).classList.remove('selected'));document.querySelectorAll('.tag').forEach(t=>t.classList.remove('selected'));const n=document.getElementById('input-name');if(n)n.value='';document.querySelectorAll('.form-step').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.step-dot').forEach(d=>d.classList.remove('active'));document.getElementById('step-1').classList.add('active');document.getElementById('dot-1').classList.add('active');}
+  function selectRole(role){state.role=role;document.getElementById('role-volunteer').classList.toggle('selected',role==='volunteer');document.getElementById('role-ngo').classList.toggle('selected',role==='ngo');}
+  function nextStep(step){
+    if(step===2&&!state.role){showToast('Veuillez choisir votre profil.','error');return;}
+    if(step===2){const ngo=state.role==='ngo';document.getElementById('volunteer-fields').style.display=ngo?'none':'block';document.getElementById('ngo-fields').style.display=ngo?'block':'none';document.getElementById('step2-title').textContent=ngo?'Votre association':'Votre profil';document.getElementById('skills-section').style.display=ngo?'none':'block';document.getElementById('step3-title').textContent=ngo?"Vos domaines d'action":"Vos centres d'intérêt";document.getElementById('step3-sub').textContent=ngo?"Quelles causes défend votre association ?":"Sélectionnez tout ce qui vous correspond.";}
+    document.querySelectorAll('.form-step').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.step-dot').forEach(d=>d.classList.remove('active'));document.getElementById(`step-${step}`).classList.add('active');for(let i=1;i<=step;i++)document.getElementById(`dot-${i}`).classList.add('active');
+  }
+  function toggleTag(el){el.classList.toggle('selected');}
+  function finishOnboarding(){const ngo=state.role==='ngo';if(ngo){state.name=document.getElementById('input-org').value.trim()||'Mon Association';state.city=document.getElementById('input-org-city').value;state.org=state.name;state.mission=document.getElementById('input-mission').value.trim();}else{state.name=document.getElementById('input-name').value.trim()||'Anonyme';state.city=document.getElementById('input-city').value;}state.skills=[...document.querySelectorAll('#skills-tags .tag.selected')].map(t=>t.textContent.trim());state.causes=[...document.querySelectorAll('#causes-tags .tag.selected')].map(t=>t.textContent.trim());sessionStorage.setItem('activist_user',JSON.stringify(state));closeModal();showToast(`Bienvenue, ${state.name} !`);setTimeout(()=>navigateTo('dashboard.html'),900);}
+</script>
+</body>
+</html>

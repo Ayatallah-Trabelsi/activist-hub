@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Activist Hub – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#f7f6f3;--surface:#ffffff;--card:#ffffff;--border:#e4e2dc;--border-md:#ccc9c0;
+      --accent:#1a5c38;--accent-lt:#e8f2ec;--accent2:#2d7a5f;--warn:#c0392b;--warn-lt:#fdf0ef;
+      --text:#1a1a18;--muted:#6b6b60;--muted-lt:#f0efe9;
+      --font-h:'Syne',sans-serif;--font-b:'DM Sans',sans-serif;
+      --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+      --shadow-md:0 4px 16px rgba(0,0,0,.08);--transition:.25s cubic-bezier(.4,0,.2,1)
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:15px;line-height:1.6;overflow-x:hidden;min-height:100vh}
+
+    /* NAV */
+    nav{display:flex;align-items:center;justify-content:space-between;padding:14px 40px;background:rgba(247,246,243,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+    .logo{font-family:var(--font-h);font-size:1.2rem;font-weight:800;color:var(--text);display:flex;align-items:center;gap:9px;text-decoration:none;cursor:pointer}
+    .logo-mark{width:26px;height:26px;border-radius:7px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+    .logo-mark svg{width:14px;height:14px;fill:white}
+    .nav-right{display:flex;align-items:center;gap:10px}
+    .nav-user{font-size:.84rem;color:var(--muted);background:var(--muted-lt);border:1px solid var(--border);padding:6px 14px;border-radius:100px}
+    .btn{font-family:var(--font-b);font-size:.84rem;font-weight:500;padding:8px 18px;border-radius:100px;border:none;cursor:pointer;transition:var(--transition);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+    .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border-md)}
+    .btn-ghost:hover{color:var(--text);border-color:var(--accent)}
+    .btn-primary{background:var(--accent);color:#fff;font-weight:600}
+    .btn-primary:hover{background:#153f27;transform:translateY(-1px);box-shadow:0 4px 14px rgba(26,92,56,.2)}
+    .btn-sm{padding:6px 14px;font-size:.8rem}
+
+    /* LAYOUT */
+    .dashboard{display:grid;grid-template-columns:240px 1fr 280px;min-height:calc(100vh - 53px)}
+
+    /* SIDEBAR */
+    .sidebar{border-right:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;gap:2px;position:sticky;top:53px;height:calc(100vh - 53px);overflow-y:auto;background:var(--surface)}
+    .sidebar-label{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 10px;margin:16px 0 4px}
+    .sidebar-label:first-child{margin-top:0}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--muted);font-size:.86rem;font-weight:500;cursor:pointer;transition:var(--transition);border:1px solid transparent}
+    .nav-item:hover{color:var(--text);background:var(--muted-lt)}
+    .nav-item.active{color:var(--accent);background:var(--accent-lt);border-color:rgba(26,92,56,.12)}
+    .nav-item .nav-icon{width:16px;height:16px;opacity:.6;flex-shrink:0}
+    .nav-item.active .nav-icon{opacity:1}
+    .impact-card{margin-top:auto;background:var(--accent-lt);border:1px solid rgba(26,92,56,.15);border-radius:var(--radius);padding:16px}
+    .impact-card h4{font-family:var(--font-h);font-size:.88rem;font-weight:700;margin-bottom:12px;color:var(--accent)}
+    .impact-row{display:flex;justify-content:space-between;margin-bottom:6px;font-size:.78rem}
+    .impact-row span:first-child{color:var(--muted)}
+    .impact-row span:last-child{font-weight:700;color:var(--accent)}
+    .impact-bar{height:4px;background:rgba(26,92,56,.15);border-radius:2px;margin-top:8px}
+    .impact-bar-fill{height:100%;border-radius:2px;background:var(--accent);transition:width 1s ease}
+
+    /* MAIN */
+    .main-feed{padding:28px 36px;overflow-y:auto;background:var(--bg)}
+    .feed-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:14px}
+    .feed-header h1{font-family:var(--font-h);font-size:1.6rem;font-weight:800;letter-spacing:-.4px}
+    .feed-header h1 span{color:var(--accent)}
+    .feed-header p{color:var(--muted);font-size:.86rem;margin-top:3px}
+
+    /* FILTERS */
+    .filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:24px}
+    .filter-chip{background:var(--card);border:1.5px solid var(--border);color:var(--muted);font-size:.78rem;font-weight:500;padding:6px 14px;border-radius:100px;cursor:pointer;transition:var(--transition)}
+    .filter-chip:hover{border-color:var(--accent);color:var(--accent)}
+    .filter-chip.active{background:var(--accent-lt);border-color:var(--accent);color:var(--accent);font-weight:600}
+
+    /* AI BANNER */
+    .ai-banner{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:24px;box-shadow:var(--shadow)}
+    .ai-banner-icon{width:36px;height:36px;border-radius:9px;background:var(--accent-lt);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .ai-banner-icon svg{width:18px;height:18px;fill:var(--accent)}
+    .ai-banner h3{font-family:var(--font-h);font-weight:700;font-size:.92rem}
+    .ai-banner p{color:var(--muted);font-size:.8rem;margin-top:1px}
+
+    /* SECTION TITLE */
+    .section-title{font-family:var(--font-h);font-size:1rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+    .count-badge{background:var(--accent);color:#fff;font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:100px}
+
+    /* AI MATCHES */
+    .ai-matches{margin-bottom:36px}
+    .ai-match-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:10px;display:flex;align-items:center;gap:16px;transition:var(--transition);cursor:pointer;box-shadow:var(--shadow)}
+    .ai-match-item:hover{border-color:var(--accent);transform:translateX(3px);box-shadow:var(--shadow-md)}
+    .ai-match-rank{font-family:var(--font-h);font-size:1.2rem;font-weight:800;color:var(--border-md);min-width:28px}
+    .ai-match-item:first-child .ai-match-rank{color:var(--accent)}
+    .ai-match-item:nth-child(2) .ai-match-rank{color:var(--accent2)}
+    .ai-match-body{flex:1}
+    .ai-match-title{font-family:var(--font-h);font-weight:700;font-size:.92rem;margin-bottom:3px}
+    .ai-match-reason{color:var(--muted);font-size:.8rem;line-height:1.4}
+    .ai-match-score{font-family:var(--font-h);font-size:1.1rem;font-weight:800;color:var(--accent)}
+
+    /* MISSION CARDS GRID */
+    .cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:36px}
+    .mission-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:var(--transition);cursor:pointer;box-shadow:var(--shadow);animation:fadeInUp .4s ease both}
+    .mission-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+    .card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+    .org-info{}
+    .org-name-text{font-size:.82rem;font-weight:600;color:var(--text)}
+    .org-city{font-size:.75rem;color:var(--muted)}
+    .urgent-badge{background:var(--warn-lt);border:1px solid rgba(192,57,43,.2);color:var(--warn);font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:100px;white-space:nowrap}
+    .match-badge{background:var(--accent-lt);border:1px solid rgba(26,92,56,.2);color:var(--accent);font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:100px}
+    .card-title{font-family:var(--font-h);font-size:.95rem;font-weight:700;margin-bottom:6px;line-height:1.3}
+    .card-desc{color:var(--muted);font-size:.8rem;line-height:1.5;margin-bottom:12px}
+    .card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+    .card-tag{background:var(--muted-lt);border:1px solid var(--border);color:var(--muted);font-size:.72rem;padding:3px 9px;border-radius:100px}
+    .card-footer{display:flex;justify-content:space-between;align-items:center}
+    .card-meta{font-size:.75rem;color:var(--muted)}
+
+    /* SKELETON */
+    .skeleton{background:linear-gradient(90deg,var(--muted-lt) 25%,var(--border) 50%,var(--muted-lt) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    .skeleton-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:10px}
+
+    /* RIGHT PANEL */
+    .right-panel{border-left:1px solid var(--border);padding:24px 20px;position:sticky;top:53px;height:calc(100vh - 53px);overflow-y:auto;display:flex;flex-direction:column;gap:22px;background:var(--surface)}
+    .panel-section h3{font-family:var(--font-h);font-size:.84rem;font-weight:700;margin-bottom:12px;color:var(--text)}
+    .profile-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center}
+    .profile-avatar{width:48px;height:48px;border-radius:50%;background:var(--accent);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:1.2rem;font-weight:800;color:#fff}
+    .profile-name{font-family:var(--font-h);font-weight:700;font-size:.95rem}
+    .profile-city{color:var(--muted);font-size:.78rem;margin-top:2px}
+    .profile-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;justify-content:center}
+    .profile-tag{background:var(--accent-lt);border:1px solid rgba(26,92,56,.15);color:var(--accent);font-size:.7rem;font-weight:500;padding:3px 9px;border-radius:100px}
+    .activity-item{display:flex;gap:10px;margin-bottom:12px}
+    .activity-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:7px;flex-shrink:0}
+    .activity-text{font-size:.8rem;color:var(--muted)}
+    .activity-time{font-size:.72rem;color:var(--border-md);margin-top:1px}
+    .trending-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+    .trending-icon{width:32px;height:32px;border-radius:8px;background:var(--accent-lt);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .trending-icon svg{width:16px;height:16px;fill:var(--accent)}
+    .trending-name{font-size:.84rem;font-weight:600}
+    .trending-meta{font-size:.72rem;color:var(--muted);margin-top:1px}
+
+    /* FAB */
+    .chat-fab{position:fixed;bottom:28px;right:28px;background:var(--accent);color:#fff;width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(26,92,56,.35);transition:var(--transition);z-index:200}
+    .chat-fab:hover{background:#153f27;transform:scale(1.08);box-shadow:0 6px 28px rgba(26,92,56,.4)}
+    .chat-fab svg{width:22px;height:22px;fill:white}
+    .chat-fab-tooltip{position:absolute;right:62px;background:var(--text);color:#fff;font-size:.76rem;font-weight:500;padding:5px 12px;border-radius:100px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(6px);transition:var(--transition)}
+    .chat-fab:hover .chat-fab-tooltip{opacity:1;transform:translateX(0)}
+
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--border-md);border-radius:2px}
+    @media(max-width:1100px){.dashboard{grid-template-columns:220px 1fr}.right-panel{display:none}}
+    @media(max-width:768px){.dashboard{grid-template-columns:1fr}.sidebar{display:none}.main-feed{padding:20px 16px}.cards-grid{grid-template-columns:1fr}nav{padding:12px 16px}}
+  </style>
+</head>
+<body>
+<nav>
+  <div class="logo" onclick="logout()">
+    <div class="logo-mark"><svg viewBox="0 0 16 16"><path d="M8 1L10.5 6H14L10.5 9.5L12 14L8 11L4 14L5.5 9.5L2 6H5.5Z"/></svg></div>
+    Activist Hub
+  </div>
+  <div class="nav-right">
+    <div class="nav-user" id="nav-user">Chargement...</div>
+    <a href="chatbot.html" class="btn btn-primary btn-sm" onclick="navigateLink(event,'chatbot.html')">Assistant IA</a>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Déconnexion</button>
+  </div>
+</nav>
+
+<div class="dashboard">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Navigation</div>
+    <div class="nav-item active">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L1 6v9h5V10h4v5h5V6L8 1z"/></svg>Accueil
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M6.5 1a5.5 5.5 0 014.383 8.823L15 14l-1 1-4.177-4.117A5.5 5.5 0 116.5 1zm0 2a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg>Explorer
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0l2 5h5l-4 3 1.5 5L8 10l-4.5 3L5 8 1 5h5z"/></svg>Mes Matchs IA
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12v1H2V2zm0 4h12v1H2V6zm0 4h8v1H2v-1zM2 0h12v12H2V0zm1 1v10h10V1H3z"/></svg>Mes Missions
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14v10H1V2zm1 1v8h12V3H2zm2 2h8v1H4V5zm0 3h5v1H4V8z"/></svg>Messages
+    </div>
+
+    <div class="sidebar-label">Causes</div>
+    <div class="nav-item"><svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1C4 1 1 4 1 7.5S4 14 8 14s7-3 7-6.5S12 1 8 1zm0 2a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm0 9c-2.5 0-4-1.3-4-2s1.5-2 4-2 4 1.3 4 2-1.5 2-4 2z"/></svg>Environnement</div>
+    <div class="nav-item"><svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v2H2V3zm0 4h12v2H2V7zm0 4h8v2H2v-2z"/></svg>Education</div>
+    <div class="nav-item"><svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm1 10H7V7h2v4zm0-6H7V3h2v2z"/></svg>Santé</div>
+    <div class="nav-item"><svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0L6 5H1l4 3-1.5 5L8 10l4.5 3L11 8l4-3H9z"/></svg>Culture</div>
+
+    <div class="sidebar-label">Compte</div>
+    <div class="nav-item"><svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 8a3 3 0 100-6 3 3 0 000 6zm-5 7a5 5 0 0110 0H3z"/></svg>Mon Profil</div>
+    <div class="nav-item"><svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm1 10H7V7h2v4zm0-6H7V3h2v2z"/></svg>Paramètres</div>
+
+    <div class="impact-card">
+      <h4>Mon Impact</h4>
+      <div class="impact-row"><span>Missions rejointes</span><span id="impact-missions">0</span></div>
+      <div class="impact-row"><span>Score d'engagement</span><span id="impact-score">0%</span></div>
+      <div class="impact-bar"><div class="impact-bar-fill" id="impact-bar" style="width:0%"></div></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-feed">
+    <div class="feed-header">
+      <div>
+        <h1>Bonjour, <span id="hero-name">...</span></h1>
+        <p>Vos opportunités personnalisées par l'IA</p>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="refreshAIMatches()">Actualiser les matchs</button>
+    </div>
+
+    <div class="filters">
+      <div class="filter-chip active" onclick="setFilter(this,'all')">Toutes</div>
+      <div class="filter-chip" onclick="setFilter(this,'env')">Environnement</div>
+      <div class="filter-chip" onclick="setFilter(this,'edu')">Education</div>
+      <div class="filter-chip" onclick="setFilter(this,'sante')">Santé</div>
+      <div class="filter-chip" onclick="setFilter(this,'culture')">Culture</div>
+      <div class="filter-chip" onclick="setFilter(this,'urgents')">Urgentes</div>
+    </div>
+
+    <div class="ai-banner">
+      <div class="ai-banner-icon"><svg viewBox="0 0 20 20"><path d="M10 1l2.5 5H18l-4 3.5 1.5 5.5L10 12l-5.5 3 1.5-5.5L2 6h5.5z"/></svg></div>
+      <div>
+        <h3>Matching IA</h3>
+        <p id="ai-status">Analyse de votre profil en cours...</p>
+      </div>
+    </div>
+
+    <div class="section-title">Vos meilleurs matchs <span class="count-badge" id="match-count">...</span></div>
+    <div class="ai-matches" id="ai-matches">
+      <div class="skeleton-card"><div class="skeleton" style="height:13px;width:55%;margin-bottom:9px"></div><div class="skeleton" style="height:10px;width:85%"></div></div>
+      <div class="skeleton-card"><div class="skeleton" style="height:13px;width:48%;margin-bottom:9px"></div><div class="skeleton" style="height:10px;width:78%"></div></div>
+      <div class="skeleton-card"><div class="skeleton" style="height:13px;width:60%;margin-bottom:9px"></div><div class="skeleton" style="height:10px;width:70%"></div></div>
+    </div>
+
+    <div class="section-title">Toutes les missions <span class="count-badge" id="total-count">12</span></div>
+    <div class="cards-grid" id="missions-grid"></div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    <div class="panel-section">
+      <h3>Mon Profil</h3>
+      <div class="profile-card">
+        <div class="profile-avatar" id="profile-avatar">?</div>
+        <div class="profile-name" id="profile-name">...</div>
+        <div class="profile-city" id="profile-city">...</div>
+        <div class="profile-tags" id="profile-tags"></div>
+      </div>
+    </div>
+    <div class="panel-section">
+      <h3>Activité récente</h3>
+      <div class="activity-item"><div class="activity-dot"></div><div><div class="activity-text">Vous avez rejoint Activist Hub</div><div class="activity-time">Il y a quelques instants</div></div></div>
+      <div class="activity-item"><div class="activity-dot" style="background:var(--accent2)"></div><div><div class="activity-text">3 matchs IA générés pour vous</div><div class="activity-time">Maintenant</div></div></div>
+      <div class="activity-item"><div class="activity-dot" style="background:var(--warn)"></div><div><div class="activity-text">2 missions urgentes disponibles</div><div class="activity-time">Aujourd'hui</div></div></div>
+    </div>
+    <div class="panel-section">
+      <h3>Associations tendance</h3>
+      <div class="trending-item"><div class="trending-icon"><svg viewBox="0 0 16 16"><path d="M8 0C5 0 2 2.5 2 6c0 4 6 10 6 10s6-6 6-10C14 2.5 11 0 8 0zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg></div><div><div class="trending-name">Clean Coast Tunisia</div><div class="trending-meta">Sfax · 3 missions ouvertes</div></div></div>
+      <div class="trending-item"><div class="trending-icon"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2V3zm0 4h12v2H2V7zm0 4h8v2H2v-2z"/></svg></div><div><div class="trending-name">Ecole Pour Tous</div><div class="trending-meta">Tunis · 5 missions ouvertes</div></div></div>
+      <div class="trending-item"><div class="trending-icon"><svg viewBox="0 0 16 16"><path d="M8 8a3 3 0 100-6 3 3 0 000 6zm-5 7a5 5 0 0110 0H3z"/></svg></div><div><div class="trending-name">Inclusion Tunisie</div><div class="trending-meta">Sousse · 2 missions ouvertes</div></div></div>
+    </div>
+  </aside>
+</div>
+
+<button class="chat-fab" onclick="navigateLink(event,'chatbot.html')">
+  <div class="chat-fab-tooltip">Assistant IA</div>
+  <svg viewBox="0 0 20 20"><path d="M2 3h16v11H2V3zm1 1v9h14V4H3zm2 2h10v1H5V6zm0 3h7v1H5V9z"/></svg>
+</button>
+
+<script>
+  // Configuration: API Key management
+  function getApiKey(){
+    let key=localStorage.getItem('groq_api_key');
+    if(!key){
+      key=prompt('Entrez votre clé API Groq (obtenue sur https://console.groq.com):\n\nLa clé sera stockée localement et ne sera jamais partagée.');
+      if(key && key.trim()){
+        localStorage.setItem('groq_api_key',key.trim());
+      }
+    }
+    return key;
+  }
+  
+  const GROQ_API_KEY=getApiKey();
+  let userState={};
+
+  const allMissions=[
+    {id:1,org:'Clean Coast Tunisia',city:'Sfax',title:'Photographe — campagne nettoyage côtier',desc:'Nous cherchons un photographe pour documenter notre opération de nettoyage des plages de Sfax en avril.',tags:['Photo','Environnement','Sfax'],cause:'env',urgent:true,spots:2,duration:'1 journée'},
+    {id:2,org:'Ecole Pour Tous',city:'Tunis',title:'Développeur web bénévole — site associatif',desc:'Refonte du site web de notre association. Besoin d\'un développeur front-end disponible 2–3h/semaine.',tags:['Développement','Education','Tunis'],cause:'edu',urgent:false,spots:1,duration:'4 semaines'},
+    {id:3,org:'We Love Sousse',city:'Sousse',title:'Animateur atelier créatif pour enfants',desc:'Organisation d\'ateliers de peinture et d\'artisanat pour enfants défavorisés chaque samedi matin.',tags:['Design','Enfance','Sousse'],cause:'culture',urgent:false,spots:3,duration:'Récurrent'},
+    {id:4,org:'Inclusion Tunisie',city:'Remote',title:'Community manager bénévole',desc:'Gestion des pages de l\'association et création de contenu sur le handicap et l\'inclusion.',tags:['Réseaux sociaux','Inclusion','Remote'],cause:'env',urgent:true,spots:1,duration:'3 mois'},
+    {id:5,org:'SantéPop Tunisie',city:'Remote',title:'Traducteur arabe / français — brochures santé',desc:'Traduction et adaptation de brochures de sensibilisation santé pour des populations rurales.',tags:['Rédaction','Santé','Remote'],cause:'sante',urgent:false,spots:2,duration:'2 semaines'},
+    {id:6,org:'Arts & Quartiers',city:'Tunis',title:'Vidéaste — documentaire engagement jeunesse',desc:'Réalisation d\'un court documentaire de 5 minutes sur l\'engagement des jeunes dans nos quartiers.',tags:['Photo / Vidéo','Culture','Tunis'],cause:'culture',urgent:false,spots:1,duration:'1 mois'},
+    {id:7,org:'GreenYouth TN',city:'National',title:'Chef de projet — campagne arbres urbains',desc:'Coordination d\'une campagne de plantation d\'arbres dans 3 villes tunisiennes.',tags:['Gestion de projet','Environnement','National'],cause:'env',urgent:false,spots:1,duration:'6 semaines'},
+    {id:8,org:'Bibliothèque Vivante',city:'Sfax',title:'Formateur digital — seniors et adolescents',desc:'Ateliers hebdomadaires pour apprendre à utiliser un smartphone et internet à des seniors.',tags:['Formation','Education','Sfax'],cause:'edu',urgent:true,spots:2,duration:'Récurrent'}
+  ];
+
+  function navigateTo(url){document.body.style.transition='opacity .25s ease';document.body.style.opacity='0';setTimeout(()=>{window.location.href=url;},250);}
+  function navigateLink(e,url){e.preventDefault();navigateTo(url);}
+  function logout(){sessionStorage.removeItem('activist_user');navigateTo('index.html');}
+
+  function showToast(msg,type='success'){const e=document.getElementById('toast');if(e)e.remove();const t=document.createElement('div');t.id='toast';t.style.cssText=`position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(12px);background:${type==='error'?'var(--warn)':'var(--accent)'};color:#fff;font-family:var(--font-b);font-weight:600;font-size:.84rem;padding:10px 20px;border-radius:100px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.15);opacity:0;transition:all .25s ease;pointer-events:none;`;t.textContent=msg;document.body.appendChild(t);requestAnimationFrame(()=>{t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';});setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(12px)';setTimeout(()=>t.remove(),250);},2500);}
+
+  window.addEventListener('load',()=>{
+    document.body.style.opacity='0';document.body.style.transition='opacity .35s ease';
+    requestAnimationFrame(()=>{document.body.style.opacity='1';});
+    const saved=sessionStorage.getItem('activist_user');
+    userState=saved?JSON.parse(saved):{name:'Yasmine',city:'Tunis',skills:['Développement','Réseaux sociaux','Gestion de projet'],causes:['Education','Environnement','Culture & Arts']};
+    document.getElementById('nav-user').textContent=userState.name||'Utilisateur';
+    document.getElementById('hero-name').textContent=userState.name||'...';
+    document.getElementById('profile-name').textContent=userState.name||'...';
+    document.getElementById('profile-city').textContent=userState.city||'Tunisie';
+    document.getElementById('profile-avatar').textContent=(userState.name||'?').charAt(0).toUpperCase();
+    const tags=[...(userState.skills||[]),...(userState.causes||[])].slice(0,5);
+    const tc=document.getElementById('profile-tags');
+    tags.forEach(t=>{const s=document.createElement('span');s.className='profile-tag';s.textContent=t;tc.appendChild(s);});
+    renderMissions('all');
+    getAIMatches();
+    setTimeout(()=>{document.getElementById('impact-score').textContent='12%';document.getElementById('impact-bar').style.width='12%';},800);
+  });
+
+  function renderMissions(filter){
+    const grid=document.getElementById('missions-grid');grid.innerHTML='';
+    const list=filter==='all'?allMissions:filter==='urgents'?allMissions.filter(m=>m.urgent):allMissions.filter(m=>m.cause===filter);
+    document.getElementById('total-count').textContent=list.length;
+    list.forEach((m,i)=>{
+      const c=document.createElement('div');c.className='mission-card';c.style.animationDelay=`${i*.06}s`;
+      c.innerHTML=`<div class="card-top"><div class="org-info"><div class="org-name-text">${m.org}</div><div class="org-city">${m.city}</div></div>${m.urgent?'<span class="urgent-badge">Urgent</span>':'<span class="match-badge">Match</span>'}</div><div class="card-title">${m.title}</div><div class="card-desc">${m.desc}</div><div class="card-tags">${m.tags.map(t=>`<span class="card-tag">${t}</span>`).join('')}</div><div class="card-footer"><span class="card-meta">${m.duration} &middot; ${m.spots} place${m.spots>1?'s':''}</span><button class="btn btn-primary btn-sm" onclick="joinMission(${m.id},event)">Postuler</button></div>`;
+      grid.appendChild(c);
+    });
+  }
+
+  function setFilter(el,filter){document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');renderMissions(filter);}
+
+  function joinMission(id,e){
+    const n=parseInt(document.getElementById('impact-missions').textContent)+1;
+    document.getElementById('impact-missions').textContent=n;
+    const s=Math.min(100,n*15);
+    document.getElementById('impact-score').textContent=s+'%';
+    document.getElementById('impact-bar').style.width=s+'%';
+    const btn=e.target;btn.textContent='Rejoint';btn.style.background='var(--accent2)';btn.disabled=true;
+    showToast('Candidature envoyée avec succès !');
+  }
+
+  async function getAIMatches(){
+    const skills=(userState.skills||[]).join(', ')||'non spécifiées';
+    const causes=(userState.causes||[]).join(', ')||'non spécifiées';
+    const city=userState.city||'Tunisie';
+    const list=allMissions.map((m,i)=>`${i+1}. "${m.title}" par ${m.org} (${m.tags.join(', ')})`).join('\n');
+    const prompt=`Tu es un assistant de matching pour une plateforme de bénévolat tunisienne.\n\nProfil du volontaire:\n- Compétences: ${skills}\n- Causes: ${causes}\n- Ville: ${city}\n\nMissions:\n${list}\n\nSélectionne les 3 missions les plus compatibles. Réponds UNIQUEMENT en JSON valide sans texte avant ou après:\n[{"rank":1,"title":"...","score":XX,"reason":"..."},{"rank":2,"title":"...","score":XX,"reason":"..."},{"rank":3,"title":"...","score":XX,"reason":"..."}]`;
+    try{
+      const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_API_KEY}`},body:JSON.stringify({model:'llama-3.3-70b-versatile',messages:[{role:'user',content:prompt}],temperature:.3,max_tokens:500})});
+      const d=await r.json();
+      const text=d.choices[0].message.content.trim();
+      const matches=JSON.parse(text.replace(/```json|```/g,'').trim());
+      renderAIMatches(matches);
+      document.getElementById('ai-status').textContent=`${matches.length} missions trouvées et adaptées à votre profil.`;
+      document.getElementById('match-count').textContent=matches.length;
+    }catch(err){renderAIMatchesFallback();document.getElementById('ai-status').textContent='Matching basé sur vos centres d\'intérêt.';document.getElementById('match-count').textContent='3';}
+  }
+
+  function renderAIMatches(matches){
+    const c=document.getElementById('ai-matches');c.innerHTML='';
+    matches.forEach((m,i)=>{
+      const d=document.createElement('div');d.className='ai-match-item';d.style.animationDelay=`${i*.08}s`;
+      d.innerHTML=`<div class="ai-match-rank">#${m.rank}</div><div class="ai-match-body"><div class="ai-match-title">${m.title}</div><div class="ai-match-reason">${m.reason}</div></div><div class="ai-match-score">${m.score}%</div>`;
+      c.appendChild(d);
+    });
+  }
+
+  function renderAIMatchesFallback(){renderAIMatches([{rank:1,title:'Développeur web bénévole — site associatif',score:94,reason:'Vos compétences en développement correspondent parfaitement.'},{rank:2,title:'Community manager bénévole',score:87,reason:'Votre intérêt pour les réseaux sociaux est un atout clé.'},{rank:3,title:'Chef de projet — campagne arbres urbains',score:79,reason:'Votre profil en gestion de projet est idéal pour ce rôle.'}]);}
+
+  function refreshAIMatches(){
+    document.getElementById('ai-matches').innerHTML='<div class="skeleton-card"><div class="skeleton" style="height:13px;width:55%;margin-bottom:9px"></div><div class="skeleton" style="height:10px;width:85%"></div></div><div class="skeleton-card"><div class="skeleton" style="height:13px;width:48%;margin-bottom:9px"></div><div class="skeleton" style="height:10px;width:78%"></div></div>';
+    document.getElementById('ai-status').textContent='Analyse en cours...';
+    document.getElementById('match-count').textContent='...';
+    getAIMatches();
+  }
+</script>
+</body>
+</html>

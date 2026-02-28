@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Activist Hub – Assistant IA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#f7f6f3;--surface:#ffffff;--card:#ffffff;--border:#e4e2dc;--border-md:#ccc9c0;
+      --accent:#1a5c38;--accent-lt:#e8f2ec;--accent2:#2d7a5f;--warn:#c0392b;
+      --text:#1a1a18;--muted:#6b6b60;--muted-lt:#f0efe9;
+      --font-h:'Syne',sans-serif;--font-b:'DM Sans',sans-serif;
+      --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+      --shadow-md:0 4px 16px rgba(0,0,0,.08);--transition:.25s cubic-bezier(.4,0,.2,1)
+    }
+    html,body{height:100%}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:15px;line-height:1.6;overflow:hidden;display:flex;flex-direction:column}
+
+    /* NAV */
+    nav{display:flex;align-items:center;justify-content:space-between;padding:14px 40px;background:rgba(247,246,243,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:100;flex-shrink:0}
+    .logo{font-family:var(--font-h);font-size:1.2rem;font-weight:800;color:var(--text);display:flex;align-items:center;gap:9px;text-decoration:none;cursor:pointer}
+    .logo-mark{width:26px;height:26px;border-radius:7px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+    .logo-mark svg{width:14px;height:14px;fill:white}
+    .nav-right{display:flex;gap:8px}
+    .btn{font-family:var(--font-b);font-size:.84rem;font-weight:500;padding:8px 18px;border-radius:100px;border:none;cursor:pointer;transition:var(--transition);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+    .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border-md)}
+    .btn-ghost:hover{color:var(--text);border-color:var(--accent)}
+    .btn-primary{background:var(--accent);color:#fff;font-weight:600}
+    .btn-primary:hover{background:#153f27;transform:translateY(-1px)}
+    .btn-sm{padding:6px 14px;font-size:.8rem}
+
+    /* LAYOUT */
+    .chat-layout{display:flex;flex:1;overflow:hidden}
+
+    /* SIDEBAR */
+    .chat-sidebar{width:260px;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 14px;gap:4px;overflow-y:auto;flex-shrink:0;background:var(--surface)}
+    .sidebar-label{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 10px;margin:14px 0 4px}
+    .sidebar-label:first-child{margin-top:0}
+    .new-chat-btn{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:9px;background:var(--accent-lt);border:1.5px dashed rgba(26,92,56,.3);color:var(--accent);font-size:.84rem;font-weight:600;cursor:pointer;transition:var(--transition);margin-bottom:4px}
+    .new-chat-btn:hover{background:rgba(26,92,56,.12)}
+    .new-chat-btn svg{width:14px;height:14px;fill:var(--accent);flex-shrink:0}
+    .history-item{padding:9px 12px;border-radius:9px;background:var(--muted-lt);border:1px solid var(--border);color:var(--muted);font-size:.82rem;cursor:pointer;transition:var(--transition);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+    .history-item:hover{border-color:var(--accent);color:var(--text)}
+    .history-item.active{border-color:rgba(26,92,56,.25);color:var(--text);background:var(--accent-lt)}
+    .quick-action{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:.8rem;cursor:pointer;transition:var(--transition);margin-bottom:2px}
+    .quick-action:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-lt)}
+    .quick-action svg{width:14px;height:14px;fill:currentColor;flex-shrink:0;opacity:.7}
+    .ai-info{margin-top:auto;background:var(--accent-lt);border:1px solid rgba(26,92,56,.15);border-radius:var(--radius);padding:14px;font-size:.76rem;color:var(--muted)}
+    .ai-info strong{color:var(--accent);display:block;margin-bottom:3px;font-size:.8rem}
+
+    /* CHAT MAIN */
+    .chat-main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+
+    /* CHAT HEADER */
+    .chat-header{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;flex-shrink:0;background:var(--surface)}
+    .ai-avatar{width:40px;height:40px;border-radius:11px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+    .ai-avatar svg{width:20px;height:20px;fill:white}
+    .status-dot{position:absolute;bottom:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--surface)}
+    .chat-header-info h2{font-family:var(--font-h);font-size:.95rem;font-weight:700}
+    .chat-header-info p{color:var(--muted);font-size:.76rem}
+    .chat-header-actions{margin-left:auto}
+
+    /* MESSAGES */
+    .messages-area{flex:1;overflow-y:auto;padding:28px;display:flex;flex-direction:column;gap:18px}
+
+    /* WELCOME */
+    .welcome-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:40px;gap:20px}
+    .welcome-logo{width:68px;height:68px;border-radius:20px;background:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 36px rgba(26,92,56,.2);animation:float 3s ease-in-out infinite}
+    .welcome-logo svg{width:32px;height:32px;fill:white}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    .welcome-screen h2{font-family:var(--font-h);font-size:1.5rem;font-weight:800;letter-spacing:-.4px}
+    .welcome-screen p{color:var(--muted);max-width:400px;font-size:.9rem;line-height:1.6}
+    .suggestion-chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;max-width:560px}
+    .suggestion-chip{background:var(--card);border:1.5px solid var(--border);color:var(--text);font-size:.82rem;font-weight:500;padding:9px 16px;border-radius:100px;cursor:pointer;transition:var(--transition)}
+    .suggestion-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-lt);transform:translateY(-1px)}
+
+    /* BUBBLES */
+    .message{display:flex;gap:10px;max-width:78%;animation:msgIn .25s ease both}
+    @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .message.user{align-self:flex-end;flex-direction:row-reverse}
+    .message.ai{align-self:flex-start}
+    .msg-avatar{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0;align-self:flex-end}
+    .message.ai .msg-avatar{background:var(--accent)}
+    .message.ai .msg-avatar svg{width:16px;height:16px;fill:white}
+    .message.user .msg-avatar{background:var(--muted-lt);border:1px solid var(--border);font-family:var(--font-h);font-weight:700;color:var(--accent)}
+    .msg-bubble{padding:12px 16px;border-radius:16px;font-size:.88rem;line-height:1.6;max-width:100%}
+    .message.ai .msg-bubble{background:var(--card);border:1px solid var(--border);border-bottom-left-radius:4px;box-shadow:var(--shadow)}
+    .message.user .msg-bubble{background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+    .msg-bubble p{margin-bottom:7px}
+    .msg-bubble p:last-child{margin-bottom:0}
+    .msg-bubble strong{font-weight:700}
+    .message.ai .msg-bubble strong{color:var(--accent)}
+    .msg-bubble ul{padding-left:16px;margin:5px 0}
+    .msg-bubble li{margin-bottom:3px;font-size:.84rem}
+
+    /* TYPING */
+    .typing-indicator{display:flex;gap:10px;align-items:flex-end;animation:msgIn .25s ease both}
+    .typing-dots{background:var(--card);border:1px solid var(--border);border-radius:16px;border-bottom-left-radius:4px;padding:14px 18px;display:flex;gap:5px;align-items:center;box-shadow:var(--shadow)}
+    .typing-dot{width:6px;height:6px;border-radius:50%;background:var(--border-md);animation:bounce 1.2s ease-in-out infinite}
+    .typing-dot:nth-child(2){animation-delay:.2s}
+    .typing-dot:nth-child(3){animation-delay:.4s}
+    @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px);background:var(--accent)}}
+
+    /* INPUT */
+    .input-area{padding:16px 28px 24px;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface)}
+    .input-wrapper{display:flex;gap:10px;align-items:flex-end;background:var(--bg);border:1.5px solid var(--border);border-radius:14px;padding:10px 14px;transition:var(--transition)}
+    .input-wrapper:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,92,56,.08);background:white}
+    #chat-input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font-b);font-size:.9rem;resize:none;max-height:110px;line-height:1.5}
+    #chat-input::placeholder{color:var(--muted)}
+    .send-btn{width:36px;height:36px;border-radius:10px;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);flex-shrink:0}
+    .send-btn:hover{background:#153f27;transform:scale(1.05)}
+    .send-btn:disabled{background:var(--border);cursor:not-allowed;transform:none}
+    .send-btn svg{width:16px;height:16px;fill:white}
+    .input-hint{text-align:center;font-size:.72rem;color:var(--muted);margin-top:8px}
+
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--border-md);border-radius:2px}
+    @media(max-width:768px){.chat-sidebar{display:none}nav{padding:12px 16px}.messages-area{padding:16px}.input-area{padding:12px 16px 20px}.message{max-width:92%}}
+  </style>
+</head>
+<body>
+<nav>
+  <div class="logo" onclick="navigateTo('index.html')">
+    <div class="logo-mark"><svg viewBox="0 0 16 16"><path d="M8 1L10.5 6H14L10.5 9.5L12 14L8 11L4 14L5.5 9.5L2 6H5.5Z"/></svg></div>
+    Activist Hub
+  </div>
+  <div class="nav-right">
+    <a href="dashboard.html" class="btn btn-ghost btn-sm" onclick="navigateLink(event,'dashboard.html')">Retour au dashboard</a>
+    <button class="btn btn-primary btn-sm" onclick="clearChat()">Nouvelle conversation</button>
+  </div>
+</nav>
+
+<div class="chat-layout">
+  <aside class="chat-sidebar">
+    <div class="new-chat-btn" onclick="clearChat()">
+      <svg viewBox="0 0 16 16"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Nouvelle conversation
+    </div>
+
+    <div class="sidebar-label">Historique</div>
+    <div class="history-item active">Conversation actuelle</div>
+    <div class="history-item">Missions à Tunis</div>
+    <div class="history-item">Comment postuler</div>
+    <div class="history-item">ONG environnement</div>
+
+    <div class="sidebar-label">Questions rapides</div>
+    <div class="quick-action" onclick="sendQuick('Quelles missions sont disponibles près de moi ?')">
+      <svg viewBox="0 0 16 16"><path d="M8 0C5 0 2 2.5 2 6c0 4 6 10 6 10s6-6 6-10C14 2.5 11 0 8 0zm0 8a2 2 0 110-4 2 2 0 010 4z"/></svg>Missions près de moi
+    </div>
+    <div class="quick-action" onclick="sendQuick('Je suis graphiste, quelles ONG ont besoin de moi ?')">
+      <svg viewBox="0 0 16 16"><path d="M2 2h12v12H2V2zm1 1v10h10V3H3zm2 2h6v1H5V5zm0 3h4v1H5V8z"/></svg>Missions pour graphistes
+    </div>
+    <div class="quick-action" onclick="sendQuick('Quelles sont les missions urgentes en ce moment ?')">
+      <svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm1 10H7V7h2v4zm0-6H7V3h2v2z"/></svg>Missions urgentes
+    </div>
+    <div class="quick-action" onclick="sendQuick('Comment fonctionne le système de matching IA ?')">
+      <svg viewBox="0 0 16 16"><path d="M8 0l2 5h5l-4 3 1.5 5L8 10l-4.5 3L5 8 1 5h5z"/></svg>Comment marche le matching
+    </div>
+    <div class="quick-action" onclick="sendQuick('Comment créer mon association sur Activist Hub ?')">
+      <svg viewBox="0 0 16 16"><path d="M3 3h10v10H3V3zm1 1v8h8V4H4zm2 2h4v1H6V6zm0 3h2v1H6V9z"/></svg>Créer une association
+    </div>
+    <div class="quick-action" onclick="sendQuick('Comment améliorer mon score d\'impact ?')">
+      <svg viewBox="0 0 16 16"><path d="M1 13L5 7l3 3 3-4 4 7H1z"/></svg>Améliorer mon impact
+    </div>
+
+    <div class="ai-info">
+      <strong>À propos de l'assistant</strong>
+      Propulsé par Llama 3.3 via Groq. Spécialisé dans l'engagement citoyen tunisien et la mise en relation bénévole.
+    </div>
+  </aside>
+
+  <div class="chat-main">
+    <div class="chat-header">
+      <div class="ai-avatar">
+        <svg viewBox="0 0 20 20"><path d="M10 1l2.5 5H18l-4 3.5 1.5 5.5L10 12l-5.5 3 1.5-5.5L2 6h5.5z"/></svg>
+        <div class="status-dot"></div>
+      </div>
+      <div class="chat-header-info">
+        <h2>Assistant Activist Hub</h2>
+        <p id="ai-status-text">En ligne &mdash; Prêt à vous aider</p>
+      </div>
+      <div class="chat-header-actions">
+        <button class="btn btn-ghost btn-sm" onclick="clearChat()">Effacer</button>
+      </div>
+    </div>
+
+    <div class="messages-area" id="messages-area">
+      <div class="welcome-screen" id="welcome-screen">
+        <div class="welcome-logo"><svg viewBox="0 0 20 20"><path d="M10 1l2.5 5H18l-4 3.5 1.5 5.5L10 12l-5.5 3 1.5-5.5L2 6h5.5z"/></svg></div>
+        <h2>Bonjour, je suis votre<br/>assistant Activist Hub</h2>
+        <p>Posez-moi n'importe quelle question sur les missions, les associations, ou comment vous engager en Tunisie.</p>
+        <div class="suggestion-chips">
+          <div class="suggestion-chip" onclick="sendQuick('Quelles missions correspondent à mon profil ?')">Mes matchs personnalisés</div>
+          <div class="suggestion-chip" onclick="sendQuick('Quelles ONG travaillent sur l\'environnement en Tunisie ?')">ONG environnement</div>
+          <div class="suggestion-chip" onclick="sendQuick('Je suis développeur, comment puis-je aider une association ?')">Je suis développeur</div>
+          <div class="suggestion-chip" onclick="sendQuick('Quels sont les avantages du bénévolat pour un jeune tunisien ?')">Pourquoi s\'engager</div>
+          <div class="suggestion-chip" onclick="sendQuick('Comment créer un profil bénévole efficace ?')">Optimiser mon profil</div>
+          <div class="suggestion-chip" onclick="sendQuick('Quelles associations acceptent des bénévoles à distance ?')">Missions à distance</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrapper">
+        <textarea id="chat-input" placeholder="Posez votre question sur les missions, associations, engagement citoyen..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()"><svg viewBox="0 0 16 16"><path d="M1 1l14 7L1 15V9l10-2L1 7V1z"/></svg></button>
+      </div>
+      <div class="input-hint">Entrée pour envoyer &nbsp;·&nbsp; Shift+Entrée pour nouvelle ligne</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Configuration: API Key management
+  function getApiKey(){
+    let key=localStorage.getItem('groq_api_key');
+    if(!key){
+      key=prompt('Entrez votre clé API Groq (obtenue sur https://console.groq.com):\n\nLa clé sera stockée localement et ne sera jamais partagée.');
+      if(key && key.trim()){
+        localStorage.setItem('groq_api_key',key.trim());
+      }else{
+        showToast('Clé API requise pour utiliser l\'assistant IA','error');
+        return null;
+      }
+    }
+    return key;
+  }
+  
+  const GROQ_API_KEY=getApiKey();
+  let conversationHistory=[];
+  let isTyping=false;
+  let userState={};
+  const saved=sessionStorage.getItem('activist_user');
+  if(saved) userState=JSON.parse(saved);
+
+  const SYSTEM_PROMPT=`Tu es l'assistant IA d'Activist Hub, une plateforme tunisienne qui connecte les jeunes bénévoles aux associations et ONG.\n\nProfil utilisateur:\n- Nom: ${userState.name||'Utilisateur'}\n- Ville: ${userState.city||'Tunisie'}\n- Compétences: ${(userState.skills||[]).join(', ')||'non spécifiées'}\n- Causes: ${(userState.causes||[]).join(', ')||'non spécifiées'}\n\nMissions disponibles:\n1. "Photographe — campagne nettoyage côtier" – Clean Coast Tunisia (Sfax) – URGENT\n2. "Développeur web bénévole" – Ecole Pour Tous (Tunis)\n3. "Animateur atelier créatif enfants" – We Love Sousse (Sousse)\n4. "Community manager bénévole" – Inclusion Tunisie (Remote) – URGENT\n5. "Traducteur arabe/français brochures santé" – SantéPop Tunisie (Remote)\n6. "Vidéaste documentaire jeunesse" – Arts & Quartiers (Tunis)\n7. "Chef de projet campagne arbres urbains" – GreenYouth TN (National)\n8. "Formateur digital seniors et ados" – Bibliothèque Vivante (Sfax) – URGENT\n\nRègles:\n- Réponds toujours en français\n- Sois chaleureux et concis\n- Personnalise selon le profil quand pertinent\n- Quand tu mentionnes des missions, mets leur titre en **gras**\n- Recommande 2-3 missions maximum\n- Garde tes réponses sous 150 mots sauf demande de détail\n- Tu es "l'assistant Activist Hub", pas ChatGPT ni Claude`;
+
+  function navigateTo(url){document.body.style.transition='opacity .25s ease';document.body.style.opacity='0';setTimeout(()=>{window.location.href=url;},250);}
+  function navigateLink(e,url){e.preventDefault();navigateTo(url);}
+
+  window.addEventListener('load',()=>{
+    document.body.style.opacity='0';document.body.style.transition='opacity .35s ease';
+    requestAnimationFrame(()=>{document.body.style.opacity='1';});
+  });
+
+  async function sendMessage(){
+    const input=document.getElementById('chat-input');
+    const text=input.value.trim();
+    if(!text||isTyping) return;
+    document.getElementById('welcome-screen') && (document.getElementById('welcome-screen').style.display='none');
+    appendMessage('user',text);
+    input.value='';autoResize(input);
+    conversationHistory.push({role:'user',content:text});
+    showTyping();setStatus('En train d\'écrire...');
+    try{
+      const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_API_KEY}`},body:JSON.stringify({model:'llama-3.3-70b-versatile',messages:[{role:'system',content:SYSTEM_PROMPT},...conversationHistory],temperature:.7,max_tokens:400})});
+      const d=await r.json();
+      const reply=d.choices[0].message.content.trim();
+      conversationHistory.push({role:'assistant',content:reply});
+      removeTyping();appendMessage('ai',reply);setStatus('En ligne \u2014 Prêt à vous aider');
+    }catch(err){removeTyping();appendMessage('ai','Désolé, je rencontre un problème de connexion. Veuillez réessayer.');setStatus('Erreur de connexion');console.error(err);}
+  }
+
+  function sendQuick(text){const ws=document.getElementById('welcome-screen');if(ws)ws.style.display='none';document.getElementById('chat-input').value=text;sendMessage();}
+
+  function appendMessage(role,text){
+    const area=document.getElementById('messages-area');
+    const div=document.createElement('div');div.className=`message ${role}`;
+    const initials=userState.name?(userState.name.charAt(0).toUpperCase()):'U';
+    const avatarContent=role==='ai'?`<svg viewBox="0 0 20 20"><path d="M10 1l2.5 5H18l-4 3.5 1.5 5.5L10 12l-5.5 3 1.5-5.5L2 6h5.5z"/></svg>`:initials;
+    div.innerHTML=`<div class="msg-avatar">${avatarContent}</div><div class="msg-bubble">${formatMessage(text)}</div>`;
+    area.appendChild(div);area.scrollTop=area.scrollHeight;
+  }
+
+  function formatMessage(text){
+    return text
+      .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g,'<em>$1</em>')
+      .replace(/^- (.+)$/gm,'<li>$1</li>')
+      .replace(/(<li>[\s\S]*<\/li>)/,'<ul>$1</ul>')
+      .replace(/\n\n/g,'</p><p>')
+      .replace(/\n/g,'<br/>')
+      .replace(/^(.+)$/,'<p>$1</p>');
+  }
+
+  function showTyping(){
+    isTyping=true;document.getElementById('send-btn').disabled=true;
+    const area=document.getElementById('messages-area');
+    const div=document.createElement('div');div.className='typing-indicator';div.id='typing';
+    div.innerHTML=`<div class="msg-avatar" style="background:var(--accent)"><svg viewBox="0 0 20 20"><path d="M10 1l2.5 5H18l-4 3.5 1.5 5.5L10 12l-5.5 3 1.5-5.5L2 6h5.5z" fill="white"/></svg></div><div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    area.appendChild(div);area.scrollTop=area.scrollHeight;
+  }
+  function removeTyping(){isTyping=false;document.getElementById('send-btn').disabled=false;const t=document.getElementById('typing');if(t)t.remove();}
+  function setStatus(text){document.getElementById('ai-status-text').textContent=text;}
+
+  function clearChat(){
+    conversationHistory=[];
+    const area=document.getElementById('messages-area');area.innerHTML='';
+    const ws=document.createElement('div');ws.className='welcome-screen';ws.id='welcome-screen';
+    ws.innerHTML=`<div class="welcome-logo"><svg viewBox="0 0 20 20"><path d="M10 1l2.5 5H18l-4 3.5 1.5 5.5L10 12l-5.5 3 1.5-5.5L2 6h5.5z"/></svg></div><h2>Bonjour, je suis votre<br/>assistant Activist Hub</h2><p>Posez-moi n'importe quelle question sur les missions, les associations, ou comment vous engager en Tunisie.</p><div class="suggestion-chips"><div class="suggestion-chip" onclick="sendQuick('Quelles missions correspondent à mon profil ?')">Mes matchs personnalisés</div><div class="suggestion-chip" onclick="sendQuick('Quelles ONG travaillent sur l\\'environnement en Tunisie ?')">ONG environnement</div><div class="suggestion-chip" onclick="sendQuick('Je suis développeur, comment puis-je aider une association ?')">Je suis développeur</div><div class="suggestion-chip" onclick="sendQuick('Pourquoi s\\'engager comme bénévole ?')">Pourquoi s'engager</div></div>`;
+    area.appendChild(ws);setStatus('En ligne \u2014 Prêt à vous aider');
+  }
+
+  function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+  function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px';}
+</script>
+</body>
+</html>
